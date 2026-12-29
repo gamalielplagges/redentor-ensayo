@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Redentor Ensayo</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#120b07">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Redentor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="cerrada">
+<section id="entrada" hidden><div><svg id="elogo" role="img" aria-label="Grupo Redentor"></svg>
+<form id="ef" class="v"><h1 id="et">Entrar</h1><p id="ed">Escribe la clave del grupo. Este teléfono la recordará.</p>
+<div id="codigo" hidden><label for="cod">Código de activación</label><input id="cod" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin:6px 0 14px"></div>
+<label for="c">Clave</label><input id="c" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="64">
+<label class="ver"><input type="checkbox" id="ver">Mostrar la clave</label>
+<p id="m" role="alert"></p><button id="eb" class="pri">Entrar</button></form></div></section>
+
+<header id="top">
+  <a href="#inicio" class="logo" aria-label="Inicio"><svg id="logo" role="img" aria-label="Grupo Redentor"></svg></a>
+  <span class="grow"></span>
+  <select id="mivoz" aria-label="Mi voz">
+    <option value="">Mi voz</option><option value="tenor1">1er tenor</option><option value="tenor2">2º tenor</option><option value="baritono">Barítono</option><option value="bajo">Bajo</option>
+  </select>
+</header>
+<main id="main"><p class="vacio">Cargando los cantos…</p></main>
+<section id="player" hidden aria-label="Reproductor"></section>
+<nav id="nav" aria-label="Secciones"></nav>
+<div id="stage" hidden></div>
+<dialog id="sheet"><form method="dialog" id="form"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<audio id="au" preload="auto"></audio>
+<script src="logo.js"></script>
+<script src="config.js"></script>
+<script src="conexion.js"></script>
+</body>
+</html>
