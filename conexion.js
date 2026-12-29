@@ -38,36 +38,35 @@ const GRUPO=(()=>{
     trae().catch(()=>{});setInterval(late,20000);document.addEventListener('visibilitychange',late);addEventListener('online',late);return{db,uid:lee('uid')}}
 
   /* ---------- entrada ---------- */
+  const ADMIN=()=>location.hash==='#admin'||location.hash==='#activar';
   const espera=m=>m>90?Math.ceil(m/60)+' horas':m+' min';
   async function lista_(){document.body.classList.remove('cerrada');$('entrada').remove();
     urlDe('img/grupo.webp').then(u=>document.documentElement.style.setProperty('--foto',`url(${u})`)).catch(()=>{});
     const s=document.createElement('script');s.src='app.js';document.body.append(s);
     if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
   async function empieza(){
-    const k=lee('llave');if(location.hash!=='#activar'&&k&&lee('sesion'))try{await prueba(k);return lista_()}catch(e){if(e.message==='red'||e instanceof TypeError){$('m').textContent='No hay conexión. Revisa internet y vuelve a abrir la app.'}}
+    const k=lee('llave');if(!ADMIN()&&k&&lee('sesion'))try{await prueba(k);return lista_()}catch(e){if(e.message==='red'||e instanceof TypeError){$('m').textContent='No hay conexión. Revisa internet y vuelve a abrir la app.'}}
     $('elogo').setAttribute('viewBox',LOGO.b);$('elogo').innerHTML=`<path fill="#fff" fill-rule="evenodd" d="${LOGO.d}"/>`;$('entrada').hidden=false;
-    const act=location.hash==='#activar';if(act){$('et').textContent='Activar la app';$('ed').textContent='Pega el código de activación y escribe la clave que usará el grupo, de 8 caracteres o más.';$('codigo').hidden=false;$('cod').required=true;$('c').minLength=8;$('ver').checked=true;$('c').type='text'}
+    const act=ADMIN();if(act){$('et').textContent='Cambiar la clave';$('ed').textContent='Solo para el administrador. Escribe tu código y la clave nueva del grupo, de 8 caracteres o más. Todos tendrán que volver a entrar.';$('ec').textContent='Clave nueva';$('codigo').hidden=false;$('cod').required=true;$('c').minLength=8;$('ver').checked=true;$('c').type='text';$('eb').textContent='Cambiar la clave'}
     $('ver').onchange=e=>$('c').type=e.target.checked?'text':'password';
-    $('ef').onsubmit=async e=>{e.preventDefault();const b=$('eb');b.disabled=true;b.textContent='Entrando…';$('m').textContent='';
+    $('ef').onsubmit=async e=>{e.preventDefault();const b=$('eb');b.disabled=true;b.textContent=act?'Cambiando…':'Entrando…';$('m').textContent='';
       try{const r=await api(act?{op:'activar',codigo:$('cod').value,clave:$('c').value}:{op:'entrar',clave:$('c').value});await prueba(r.llave);pon('llave',r.llave);pon('sesion',r.t);pon('uid',r.uid);if(act)history.replaceState(null,'',location.pathname);return lista_()}
-      catch(x){$('m').textContent=x.message==='clave'?'Esa no es la clave. Revísala e intenta otra vez.':x.message==='espera'?`Hubo muchos intentos. Prueba de nuevo en ${espera(x.min)}.`:x.message==='codigo'?'Ese código no es. Cópialo completo e intenta otra vez.':x.message==='corta'?'La clave debe tener entre 8 y 64 caracteres.':x.message==='sinclave'?'La app todavía no está activada.':x.message==='sinurl'?'Falta conectar la app con los datos del grupo.':'No se pudo entrar. Revisa internet e intenta otra vez.'}
-      b.disabled=false;b.textContent='Entrar';if(!act)$('c').select()}}
+      catch(x){$('m').textContent=x.message==='clave'?'Esa no es la clave. Revísala e intenta otra vez.':x.message==='espera'?`Hubo muchos intentos. Prueba de nuevo en ${espera(x.min)}.`:x.message==='codigo'?'Ese código no es. Cópialo completo e intenta otra vez.':x.message==='corta'?'La clave debe tener entre 8 y 64 caracteres.':x.message==='sinclave'?'La app todavía no tiene clave.':x.message==='sinurl'?'Falta conectar la app con los datos del grupo.':'No se pudo entrar. Revisa internet e intenta otra vez.'}
+      b.disabled=false;b.textContent=act?'Cambiar la clave':'Entrar';if(!act)$('c').select()}}
 
   /* ---------- instalar, cambiar clave, salir ---------- */
   const solo=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const bi=()=>document.querySelector('[data-g=instala]');
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;bi()?.removeAttribute('hidden')});
   addEventListener('appinstalled',()=>{inst=null;bi()?.setAttribute('hidden','')});
-  const pie=()=>`<div class="pieapp"><button data-g="instala" ${!solo&&(ios||inst)?'':'hidden'}>Instalar en este teléfono</button><button data-g="clave">Cambiar la clave</button><button data-g="salir">Salir</button></div>`;
+  const pie=()=>`<div class="pieapp"><button data-g="instala" ${!solo&&(ios||inst)?'':'hidden'}>Instalar en este teléfono</button><button data-g="salir">Salir</button></div>`;
   const dlg=document.createElement('dialog');dlg.id='gdlg';document.body.append(dlg);
   const hoja=h=>{dlg.innerHTML=h;dlg.showModal()};
   document.addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;
     if(g==='no')dlg.close();
     else if(g==='instala'){if(inst){inst.prompt();inst=null}else hoja('<h2>Instalar en iPhone</h2><p style="margin:14px 0">Abre esta página en Safari, toca el botón Compartir y elige «Agregar a inicio». La primera vez que abras la app desde el ícono te pedirá la clave.</p><div class="acc"><button class="pri" data-g="no">Entendido</button></div>')}
     else if(g==='salir')hoja('<h2>¿Salir de la app?</h2><p style="margin:14px 0">Para volver a entrar en este teléfono habrá que escribir la clave. También se borran los audios guardados aquí.</p><div class="acc"><button data-g="no">Cancelar</button><button class="pri" data-g="sale">Salir</button></div>');
-    else if(g==='sale')fuera();
-    else if(g==='clave'){hoja('<form id="gf" style="display:grid;gap:14px"><h2>Cambiar la clave</h2><p>Cambia para todo el grupo. Los demás tendrán que entrar con la nueva.</p><label>Clave actual<input id="ga" type="password" autocomplete="current-password" required></label><label>Clave nueva<input id="gn" autocapitalize="none" autocomplete="new-password" minlength="8" maxlength="64" required></label><p id="clmsg" role="alert"></p><div class="acc"><button type="button" data-g="no">Cancelar</button><button class="pri" type="submit">Cambiar</button></div></form>');
-      const f=$('gf'),m=$('clmsg');f.onsubmit=async e=>{e.preventDefault();m.textContent='';const s=f.querySelector('[type=submit]');s.disabled=true;try{const r=await api({op:'cambiar',actual:f.ga.value,nueva:f.gn.value});pon('sesion',r.t);dlg.close();aviso('Clave cambiada')}catch(x){s.disabled=false;m.textContent=x.message==='espera'?`Hubo muchos intentos. Prueba en ${espera(x.min)}.`:x.message==='clave'?'La clave actual no es correcta.':x.message==='corta'?'La clave nueva debe tener entre 8 y 64 caracteres.':'No se pudo cambiar. Revisa la conexión.'}}}});
+    else if(g==='sale')fuera();});
   addEventListener('DOMContentLoaded',empieza);
-  addEventListener('hashchange',()=>{if(location.hash==='#activar')location.reload()});
+  addEventListener('hashchange',()=>{if(ADMIN())location.reload()});
   return{conecta,pie,ruta,saca,hojas,cantos:()=>indice.cantos}})();
