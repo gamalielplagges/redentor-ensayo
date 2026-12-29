@@ -1,5 +1,5 @@
 // Guarda la app para abrirla sin internet. En c/ todo va cifrado; el nombre cambia cuando cambia el archivo.
-const APP='redentor-app-fc37cdf299',MEDIA='redentor-media',BASE=['./','app.css','app.js','conexion.js','config.js','logo.js','figtree.woff2','img/fondo.webp','c/indice'].map(u=>new URL(u,registration.scope).href);
+const APP='redentor-app-23a54016a5',MEDIA='redentor-media',BASE=['./','app.css','app.js','conexion.js','config.js','logo.js','figtree.woff2','img/fondo.webp','c/indice'].map(u=>new URL(u,registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(APP);
   await Promise.all(BASE.map(async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw Error(u);await c.put(u,r)}));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('redentor-app-')&&k!==APP)await caches.delete(k);await clients.claim()})()));
